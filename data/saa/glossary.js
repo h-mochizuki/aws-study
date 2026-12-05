@@ -1,0 +1,466 @@
+// SAA 用語集
+// { id, term, category, summary, points: [試験で問われやすいポイント], related: [id] }
+window.AWS_STUDY.exams.saa.glossary = [
+  // ===== コンピューティング =====
+  {
+    id: "ec2", term: "Amazon EC2", category: "コンピューティング",
+    summary: "仮想サーバーを必要な分だけ起動できるサービス。インスタンスタイプで CPU・メモリなどの構成を選ぶ。",
+    points: [
+      "購入オプション: オンデマンド / リザーブドインスタンス / Savings Plans / スポット / Dedicated Hosts",
+      "スポットインスタンスは最大 90% 割引だが、2 分前の通知で中断されることがある。中断に耐えられる処理（バッチなど）向け",
+      "プレイスメントグループ: クラスター（低レイテンシー）/ パーティション（大規模分散）/ スプレッド（少数の重要インスタンスを分散配置）",
+    ],
+    related: ["asg", "ebs", "savings-plans"],
+  },
+  {
+    id: "asg", term: "EC2 Auto Scaling", category: "コンピューティング",
+    summary: "負荷やスケジュールに合わせて EC2 インスタンスの数を自動で増やしたり減らしたりする仕組み。",
+    points: [
+      "スケーリングポリシー: ターゲット追跡 / ステップ / シンプル / スケジュール / 予測",
+      "複数 AZ にまたがって配置し、ELB と組み合わせると高可用性になる",
+      "ヘルスチェックで異常なインスタンスを自動で入れ替える",
+    ],
+    related: ["ec2", "elb"],
+  },
+  {
+    id: "lambda", term: "AWS Lambda", category: "コンピューティング",
+    summary: "サーバーを管理せずにコードを実行できるサーバーレスのサービス。実行時間とリクエスト数に応じて課金される。",
+    points: [
+      "最大実行時間は 15 分。これより長い処理は ECS/Fargate や Step Functions を検討する",
+      "S3・SQS・DynamoDB Streams・EventBridge などのイベントをきっかけに起動できる",
+      "VPC 内のリソースにアクセスする場合は VPC に接続する設定が必要",
+    ],
+    related: ["api-gateway", "step-functions", "sqs"],
+  },
+  {
+    id: "ecs-fargate", term: "Amazon ECS / AWS Fargate", category: "コンピューティング",
+    summary: "ECS はコンテナを動かすためのオーケストレーションサービス。Fargate を使うと、コンテナを動かすサーバーの管理が不要になる。",
+    points: [
+      "起動タイプ: EC2（自分でホストを管理）/ Fargate（サーバーレス）",
+      "Kubernetes を使いたい場合は Amazon EKS",
+      "「サーバー管理の手間を減らしてコンテナを動かしたい」→ Fargate",
+    ],
+    related: ["lambda"],
+  },
+  {
+    id: "elastic-beanstalk", term: "AWS Elastic Beanstalk", category: "コンピューティング",
+    summary: "アプリのコードをアップロードするだけで、EC2・ELB・Auto Scaling などの実行環境を自動で作ってくれるサービス（PaaS）。",
+    points: ["インフラの知識が少なくても Web アプリをすばやくデプロイしたい場合に向く"],
+    related: ["ec2", "asg"],
+  },
+
+  // ===== ストレージ =====
+  {
+    id: "s3", term: "Amazon S3", category: "ストレージ",
+    summary: "容量無制限のオブジェクトストレージ。データの耐久性は 99.999999999%（イレブンナイン）。",
+    points: [
+      "ストレージクラス: Standard / Intelligent-Tiering / Standard-IA / One Zone-IA / Glacier Instant Retrieval / Glacier Flexible Retrieval / Glacier Deep Archive",
+      "ライフサイクルルールで、古くなったオブジェクトを安いクラスへ移したり削除したりできる",
+      "バージョニング・オブジェクトロック（WORM）・クロスリージョンレプリケーション（CRR）",
+      "静的 Web サイトのホスティングが可能。CloudFront と組み合わせるのが定番",
+    ],
+    related: ["s3-storage-class", "cloudfront", "kms"],
+  },
+  {
+    id: "s3-storage-class", term: "S3 ストレージクラス", category: "ストレージ",
+    summary: "アクセス頻度と取り出しにかかる時間に応じて選ぶ、S3 の保存料金のプラン。",
+    points: [
+      "アクセスパターンが不明・変わりやすい → Intelligent-Tiering",
+      "アクセスはまれだが、必要なときはすぐ取り出したい → Standard-IA",
+      "再作成できるデータで、低頻度アクセス → One Zone-IA（1 つの AZ にだけ保存）",
+      "長期アーカイブで、取り出しに 12 時間以上かかってもよい → Glacier Deep Archive（最も安い）",
+    ],
+    related: ["s3"],
+  },
+  {
+    id: "ebs", term: "Amazon EBS", category: "ストレージ",
+    summary: "EC2 にアタッチして使うブロックストレージ。作成した AZ の中でしか使えない。",
+    points: [
+      "ボリュームタイプ: gp3 / gp2（汎用 SSD）、io2 / io1（プロビジョンド IOPS SSD）、st1（スループット最適化 HDD）、sc1（Cold HDD）",
+      "スナップショットは S3 に保存され、別の AZ や別リージョンにコピーできる",
+      "io1/io2 はマルチアタッチ（同じ AZ 内の複数インスタンスから接続）に対応",
+    ],
+    related: ["ec2", "efs"],
+  },
+  {
+    id: "efs", term: "Amazon EFS", category: "ストレージ",
+    summary: "複数の EC2 から同時にマウントできるマネージドの NFS ファイルシステム。複数 AZ からアクセスでき、Linux 向け。",
+    points: [
+      "「複数インスタンスでファイルを共有したい（Linux）」→ EFS",
+      "Windows のファイル共有（SMB）が必要なら FSx for Windows File Server",
+      "HPC 向けの高速なファイルシステムなら FSx for Lustre",
+    ],
+    related: ["ebs", "fsx"],
+  },
+  {
+    id: "fsx", term: "Amazon FSx", category: "ストレージ",
+    summary: "サードパーティ製のファイルシステムをマネージドで提供するサービス群。",
+    points: [
+      "FSx for Windows File Server: SMB・Active Directory との連携",
+      "FSx for Lustre: HPC や機械学習向けの高速ファイルシステム。S3 と連携できる",
+      "FSx for NetApp ONTAP / OpenZFS もある",
+    ],
+    related: ["efs"],
+  },
+  {
+    id: "storage-gateway", term: "AWS Storage Gateway", category: "ストレージ",
+    summary: "オンプレミス環境から AWS のストレージを使えるようにするハイブリッドストレージサービス。",
+    points: [
+      "S3 File Gateway: NFS/SMB でファイルを S3 に保存する",
+      "Volume Gateway: iSCSI ブロックストレージ（キャッシュ型 / 保管型）",
+      "Tape Gateway: 仮想テープライブラリ（既存のバックアップソフトをそのまま使える）",
+    ],
+    related: ["s3"],
+  },
+
+  // ===== データベース =====
+  {
+    id: "rds", term: "Amazon RDS", category: "データベース",
+    summary: "MySQL・PostgreSQL・Oracle・SQL Server などのリレーショナルデータベースをマネージドで提供するサービス。",
+    points: [
+      "マルチ AZ: スタンバイへ同期レプリケーションし、障害時に自動フェイルオーバーする（可用性のため。読み取りの分散には使えない）",
+      "リードレプリカ: 非同期レプリケーションで読み取り処理を分散する（性能のため）。別リージョンにも作成できる",
+      "自動バックアップによるポイントインタイムリカバリ（最大 35 日）",
+    ],
+    related: ["aurora", "rds-proxy"],
+  },
+  {
+    id: "aurora", term: "Amazon Aurora", category: "データベース",
+    summary: "AWS が独自に開発した、MySQL / PostgreSQL 互換の高性能なリレーショナルデータベース。",
+    points: [
+      "データは 3 つの AZ に 6 つのコピーとして保存される。リードレプリカは最大 15 個",
+      "Aurora Global Database: リージョン間のレプリケーション（通常 1 秒未満）による災害対策",
+      "Aurora Serverless v2: 負荷に応じて容量を自動で増減する",
+    ],
+    related: ["rds"],
+  },
+  {
+    id: "rds-proxy", term: "Amazon RDS Proxy", category: "データベース",
+    summary: "データベースへの接続をプールして使い回すマネージドプロキシ。",
+    points: ["Lambda から大量に接続されてデータベースの接続数が上限に達する問題の解決策としてよく出題される"],
+    related: ["rds", "lambda"],
+  },
+  {
+    id: "dynamodb", term: "Amazon DynamoDB", category: "データベース",
+    summary: "サーバーレスのキーバリュー型 NoSQL データベース。応答は 1 桁ミリ秒と高速。",
+    points: [
+      "キャパシティモード: オンデマンド / プロビジョンド（Auto Scaling 可）",
+      "DAX: インメモリキャッシュで、読み取りをマイクロ秒単位まで速くする",
+      "グローバルテーブル: 複数リージョンでのマルチアクティブ構成",
+      "DynamoDB Streams で、データの変更をきっかけに Lambda を起動できる",
+    ],
+    related: ["lambda"],
+  },
+  {
+    id: "elasticache", term: "Amazon ElastiCache", category: "データベース",
+    summary: "Redis（Valkey）/ Memcached 互換のマネージドインメモリキャッシュ。",
+    points: [
+      "データベースの読み取り負荷を減らす、セッション情報を保存する、などの用途",
+      "Redis はレプリケーション・永続化・複雑なデータ型に対応。Memcached はシンプルでマルチスレッド",
+    ],
+    related: ["rds", "dynamodb"],
+  },
+  {
+    id: "redshift", term: "Amazon Redshift", category: "データベース",
+    summary: "ペタバイト規模のデータを扱えるデータウェアハウス。列指向で、分析クエリ（OLAP）向け。",
+    points: ["Redshift Spectrum を使うと、S3 上のデータを直接クエリできる"],
+    related: ["athena"],
+  },
+
+  // ===== ネットワーク =====
+  {
+    id: "vpc", term: "Amazon VPC", category: "ネットワーク",
+    summary: "AWS 上に作る、論理的に分離された自分専用の仮想ネットワーク。",
+    points: [
+      "パブリックサブネット: ルートテーブルにインターネットゲートウェイ（IGW）へのルートがある",
+      "プライベートサブネットから外部へ通信するには NAT ゲートウェイ（パブリックサブネットに配置）を使う",
+      "セキュリティグループ（インスタンス単位・ステートフル・許可ルールのみ）と ネットワーク ACL（サブネット単位・ステートレス・拒否ルールも書ける）",
+    ],
+    related: ["nat-gateway", "vpc-endpoint", "security-group"],
+  },
+  {
+    id: "security-group", term: "セキュリティグループ / ネットワーク ACL", category: "ネットワーク",
+    summary: "VPC 内の通信を制御する 2 種類のファイアウォール。",
+    points: [
+      "セキュリティグループ: ENI（インスタンス）単位。ステートフル（戻りの通信は自動で許可される）。許可ルールのみ",
+      "ネットワーク ACL: サブネット単位。ステートレス（戻りの通信も明示的に許可が必要）。拒否ルールも書け、ルール番号の順に評価される",
+      "「特定の IP アドレスをブロックしたい」→ ネットワーク ACL（または WAF）",
+    ],
+    related: ["vpc", "waf"],
+  },
+  {
+    id: "nat-gateway", term: "NAT ゲートウェイ", category: "ネットワーク",
+    summary: "プライベートサブネットのリソースが、インターネットへ出ていく通信だけをできるようにするマネージドサービス。",
+    points: [
+      "AZ ごとに作られるリソース。高可用性にするには AZ ごとに配置する",
+      "データ処理量に応じて料金がかかる。S3 / DynamoDB 宛ての通信はゲートウェイ型 VPC エンドポイントにすると料金を節約できる",
+    ],
+    related: ["vpc", "vpc-endpoint"],
+  },
+  {
+    id: "vpc-endpoint", term: "VPC エンドポイント / PrivateLink", category: "ネットワーク",
+    summary: "インターネットを経由せずに、VPC から AWS のサービスへプライベートに接続する仕組み。",
+    points: [
+      "ゲートウェイ型: S3 と DynamoDB のみ。ルートテーブルで設定し、無料",
+      "インターフェイス型（PrivateLink）: ENI を作って接続する。多くのサービスに対応し、有料",
+    ],
+    related: ["vpc", "nat-gateway"],
+  },
+  {
+    id: "transit-gateway", term: "AWS Transit Gateway", category: "ネットワーク",
+    summary: "多数の VPC やオンプレミスのネットワークを中心のハブでつなぐサービス。",
+    points: [
+      "VPC ピアリングは 1 対 1 の接続で、推移的なルーティング（A–B–C を経由した通信）ができない",
+      "接続する VPC が多い場合は Transit Gateway のほうが管理しやすい",
+    ],
+    related: ["vpc", "direct-connect"],
+  },
+  {
+    id: "direct-connect", term: "AWS Direct Connect", category: "ネットワーク",
+    summary: "オンプレミスと AWS を専用線でつなぐサービス。帯域が安定し、レイテンシーも安定する。",
+    points: [
+      "開通までに数週間かかることがある。すぐに必要なら Site-to-Site VPN",
+      "Direct Connect のバックアップ回線として VPN を用意する構成が定番",
+      "Direct Connect 自体は暗号化されない。暗号化したい場合は上に VPN を重ねる",
+    ],
+    related: ["transit-gateway"],
+  },
+  {
+    id: "elb", term: "Elastic Load Balancing", category: "ネットワーク",
+    summary: "受け取った通信を複数のターゲットに振り分けるロードバランサー。",
+    points: [
+      "ALB: L7（HTTP/HTTPS）。パスやホスト名に応じたルーティング、Lambda をターゲットにできる、WAF と連携できる",
+      "NLB: L4（TCP/UDP）。非常に高い性能、固定 IP（Elastic IP）を割り当てられる",
+      "GWLB: ファイアウォールなどのサードパーティ製アプライアンスへ通信を流す",
+    ],
+    related: ["asg", "waf"],
+  },
+  {
+    id: "route53", term: "Amazon Route 53", category: "ネットワーク",
+    summary: "マネージドの DNS サービス。ヘルスチェックの結果に応じた振り分けもできる。",
+    points: [
+      "ルーティングポリシー: シンプル / 加重 / レイテンシー / フェイルオーバー / 位置情報 / 地理的近接性 / 複数値回答",
+      "エイリアスレコード: ELB・CloudFront・S3 などを指定できる。ゾーンの頂点（example.com そのもの）にも設定できる",
+    ],
+    related: ["cloudfront", "elb"],
+  },
+  {
+    id: "cloudfront", term: "Amazon CloudFront", category: "ネットワーク",
+    summary: "世界中のエッジロケーションでコンテンツをキャッシュして配信する CDN。",
+    points: [
+      "OAC（オリジンアクセスコントロール）で、S3 へのアクセスを CloudFront 経由だけに制限する",
+      "署名付き URL / 署名付き Cookie で、有料コンテンツなどへのアクセスを制限できる",
+      "WAF・Shield と組み合わせて、エッジで攻撃を防げる",
+    ],
+    related: ["s3", "global-accelerator", "waf"],
+  },
+  {
+    id: "global-accelerator", term: "AWS Global Accelerator", category: "ネットワーク",
+    summary: "AWS のグローバルネットワークを使って通信を高速化するサービス。2 つの固定エニーキャスト IP が提供される。",
+    points: [
+      "CloudFront との違い: キャッシュはしない。TCP/UDP にも対応し、固定 IP が必要な場合や、リージョン間の素早いフェイルオーバーに向く",
+    ],
+    related: ["cloudfront"],
+  },
+
+  // ===== セキュリティ =====
+  {
+    id: "iam", term: "AWS IAM", category: "セキュリティ",
+    summary: "AWS リソースへのアクセス権限を管理するサービス。ユーザー・グループ・ロール・ポリシーで構成される。",
+    points: [
+      "EC2 や Lambda から AWS のサービスを呼び出すときは、アクセスキーではなく IAM ロールを使う",
+      "最小権限の原則。明示的な Deny は、どの Allow よりも優先される",
+      "別アカウントへのアクセスは、クロスアカウントロール（AssumeRole）で行う",
+    ],
+    related: ["organizations", "kms"],
+  },
+  {
+    id: "organizations", term: "AWS Organizations / SCP", category: "セキュリティ",
+    summary: "複数の AWS アカウントをまとめて管理するサービス。SCP（サービスコントロールポリシー）で、アカウントが使える権限の上限を決められる。",
+    points: [
+      "SCP は権限を与えるものではなく、使える権限の上限（ガードレール）を設定するもの",
+      "一括請求（コンソリデーティッドビリング）で、リザーブドインスタンスなどの割引を組織内のアカウントで共有できる",
+      "複数アカウント環境の構築を自動化するなら AWS Control Tower",
+    ],
+    related: ["iam"],
+  },
+  {
+    id: "kms", term: "AWS KMS", category: "セキュリティ",
+    summary: "暗号化キーを作成・管理するサービス。多くの AWS サービスの暗号化に使われる。",
+    points: [
+      "キーの種類: AWS マネージドキー / カスタマーマネージドキー（キーポリシーやローテーションを自分で管理できる）",
+      "専用のハードウェア（HSM）を自分だけで使う必要がある場合は CloudHSM",
+      "S3 の暗号化方式: SSE-S3 / SSE-KMS / DSSE-KMS / SSE-C",
+    ],
+    related: ["secrets-manager", "s3"],
+  },
+  {
+    id: "secrets-manager", term: "AWS Secrets Manager", category: "セキュリティ",
+    summary: "データベースの認証情報や API キーなどの機密情報を安全に保存し、自動でローテーション（定期的な変更）もできるサービス。",
+    points: [
+      "「パスワードを自動でローテーションしたい」→ Secrets Manager",
+      "設定値の保存が中心で、ローテーションが不要なら Systems Manager Parameter Store（標準パラメータは無料）",
+    ],
+    related: ["kms"],
+  },
+  {
+    id: "waf", term: "AWS WAF / AWS Shield", category: "セキュリティ",
+    summary: "WAF は SQL インジェクションや XSS などから Web アプリを守るファイアウォール。Shield は DDoS 攻撃を防ぐサービス。",
+    points: [
+      "WAF は CloudFront・ALB・API Gateway・AppSync などに適用できる。レートベースのルールで大量のリクエストを制限できる",
+      "Shield Standard は無料で自動的に適用される。Shield Advanced は有料で、DDoS 対応チームのサポートやコスト保護が付く",
+    ],
+    related: ["cloudfront", "elb"],
+  },
+  {
+    id: "cognito", term: "Amazon Cognito", category: "セキュリティ",
+    summary: "Web アプリやモバイルアプリに、ユーザー登録・サインイン・アクセス制御の機能を追加するサービス。",
+    points: [
+      "ユーザープール: ユーザーの認証（サインアップ・サインイン、ソーシャルログイン）",
+      "ID プール: 一時的な AWS 認証情報を発行し、アプリから S3 などへ直接アクセスさせる",
+    ],
+    related: ["iam", "api-gateway"],
+  },
+  {
+    id: "guardduty", term: "Amazon GuardDuty", category: "セキュリティ",
+    summary: "CloudTrail・VPC フローログ・DNS ログなどを分析し、脅威を検出するサービス。",
+    points: [
+      "GuardDuty: 脅威の検出 / Inspector: EC2 やコンテナの脆弱性スキャン / Macie: S3 内の個人情報などの機密データを検出",
+    ],
+    related: ["cloudtrail"],
+  },
+
+  // ===== 管理・監視 =====
+  {
+    id: "cloudwatch", term: "Amazon CloudWatch", category: "管理・監視",
+    summary: "メトリクス・ログ・アラームによる監視サービス。",
+    points: [
+      "EC2 のメモリ使用率やディスク使用率は標準では取得できない。CloudWatch エージェントの導入が必要",
+      "アラームをきっかけに Auto Scaling・SNS 通知・EC2 の自動復旧などを実行できる",
+    ],
+    related: ["cloudtrail", "sns"],
+  },
+  {
+    id: "cloudtrail", term: "AWS CloudTrail", category: "管理・監視",
+    summary: "AWS アカウント内の API 呼び出し（誰が・いつ・何をしたか）を記録するサービス。",
+    points: [
+      "「誰が操作したかを調べたい」「監査証跡を残したい」→ CloudTrail",
+      "リソースの設定変更の履歴と、ルールに準拠しているかの評価 → AWS Config",
+    ],
+    related: ["cloudwatch", "config"],
+  },
+  {
+    id: "config", term: "AWS Config", category: "管理・監視",
+    summary: "AWS リソースの設定と変更履歴を記録し、ルールに準拠しているかを評価するサービス。",
+    points: ["例: 「暗号化されていない EBS ボリュームを検出したい」→ Config ルール（自動修復も可能）"],
+    related: ["cloudtrail"],
+  },
+  {
+    id: "cloudformation", term: "AWS CloudFormation", category: "管理・監視",
+    summary: "テンプレート（YAML / JSON）でインフラをコードとして定義し、自動で構築するサービス（IaC）。",
+    points: ["StackSets を使うと、複数のアカウント・複数のリージョンにまとめてデプロイできる"],
+    related: [],
+  },
+
+  // ===== アプリケーション統合 =====
+  {
+    id: "sqs", term: "Amazon SQS", category: "アプリケーション統合",
+    summary: "フルマネージドのメッセージキュー。コンポーネント同士を疎結合（互いに直接依存しない状態）にする。",
+    points: [
+      "標準キュー: スループットはほぼ無制限。少なくとも 1 回は配信されるが、順序は保証されない",
+      "FIFO キュー: 順序を保証し、重複して処理されない（Exactly-once 処理）",
+      "可視性タイムアウト、デッドレターキュー（DLQ）、ロングポーリング",
+      "キューに溜まったメッセージ数に応じて、処理する EC2 の台数を Auto Scaling で調整する構成が定番",
+    ],
+    related: ["sns", "lambda"],
+  },
+  {
+    id: "sns", term: "Amazon SNS", category: "アプリケーション統合",
+    summary: "1 つのメッセージを多数の購読者に配信する Pub/Sub 型の通知サービス。",
+    points: [
+      "ファンアウト: SNS トピックから複数の SQS キューへ配信し、並列に処理する",
+      "配信先: メール / SMS / HTTP / Lambda / SQS など",
+    ],
+    related: ["sqs", "eventbridge"],
+  },
+  {
+    id: "eventbridge", term: "Amazon EventBridge", category: "アプリケーション統合",
+    summary: "AWS のサービスや SaaS などで起きたイベントを、ルールに従ってターゲットへ届けるサーバーレスのイベントバス。",
+    points: ["cron のようなスケジュール実行もできる（EventBridge Scheduler）"],
+    related: ["lambda", "sns"],
+  },
+  {
+    id: "step-functions", term: "AWS Step Functions", category: "アプリケーション統合",
+    summary: "複数の Lambda などをつないだワークフローを、ステートマシンとして視覚的に組み立てるサービス。",
+    points: ["再試行・エラー処理・並列実行・人による承認待ちなどを、コードを書かずに定義できる"],
+    related: ["lambda"],
+  },
+  {
+    id: "api-gateway", term: "Amazon API Gateway", category: "アプリケーション統合",
+    summary: "REST / HTTP / WebSocket の API を作成・公開するマネージドサービス。",
+    points: [
+      "スロットリング（リクエスト数の制限）・キャッシュ・認証（Cognito、Lambda オーソライザー）",
+      "Lambda と組み合わせたサーバーレス API が定番",
+    ],
+    related: ["lambda", "cognito"],
+  },
+
+  // ===== 分析 =====
+  {
+    id: "athena", term: "Amazon Athena", category: "分析",
+    summary: "S3 上のデータを、サーバーを用意せずに SQL で直接分析できるサービス。スキャンしたデータ量に応じて課金される。",
+    points: ["Parquet などの列指向形式に変換したり、パーティション分割したりすると、スキャン量とコストを減らせる"],
+    related: ["s3", "glue"],
+  },
+  {
+    id: "glue", term: "AWS Glue", category: "分析",
+    summary: "サーバーレスの ETL（データの抽出・変換・ロード）サービス。データカタログ（データの場所や構造の一覧）も管理できる。",
+    points: ["クローラーで S3 などのデータの構造（スキーマ）を自動で検出し、データカタログに登録する"],
+    related: ["athena"],
+  },
+  {
+    id: "kinesis", term: "Amazon Kinesis", category: "分析",
+    summary: "ストリーミングデータ（次々と発生するデータ）をリアルタイムに収集・処理するサービス群。",
+    points: [
+      "Kinesis Data Streams: リアルタイム処理。シャードで処理能力を調整し、データの再読み込みもできる",
+      "Amazon Data Firehose（旧 Kinesis Data Firehose）: S3・Redshift などへほぼリアルタイムに配信。管理がほぼ不要",
+    ],
+    related: ["s3", "lambda"],
+  },
+
+  // ===== 移行・コスト =====
+  {
+    id: "dms", term: "AWS DMS", category: "移行・転送",
+    summary: "データベースを、なるべく停止時間を少なくしながら AWS へ移行するサービス。",
+    points: ["種類の異なるデータベースへ移行する場合は、AWS SCT（Schema Conversion Tool）でスキーマを変換してから使う"],
+    related: ["rds"],
+  },
+  {
+    id: "snow-family", term: "AWS Snow Family / DataSync", category: "移行・転送",
+    summary: "大容量データを AWS へ移すための手段。",
+    points: [
+      "Snowball Edge: 物理デバイスを使って、テラバイト〜ペタバイト級のデータをオフラインで運ぶ（回線が細い場合に有効）",
+      "DataSync: ネットワーク経由で、オンプレミスと S3 / EFS / FSx の間のデータ転送を自動化・高速化する",
+    ],
+    related: ["s3"],
+  },
+  {
+    id: "savings-plans", term: "Savings Plans / リザーブドインスタンス", category: "コスト管理",
+    summary: "1 年または 3 年の利用を約束（コミット）する代わりに、料金が割引されるプラン。",
+    points: [
+      "Compute Savings Plans: EC2・Fargate・Lambda に適用され、インスタンスファミリーやリージョンが変わっても割引が続く（最も柔軟）",
+      "EC2 Instance Savings Plans: 特定のリージョンとインスタンスファミリーに限定される代わりに、割引率が高い",
+      "長期間安定して使い続けるワークロード → Savings Plans / RI。中断されてもよい処理 → スポット",
+    ],
+    related: ["ec2"],
+  },
+  {
+    id: "backup", term: "AWS Backup / 災害対策（DR）戦略", category: "管理・監視",
+    summary: "AWS Backup は複数のサービスのバックアップを一元管理するサービス。DR 戦略は RTO と RPO の目標に応じて選ぶ。",
+    points: [
+      "RTO: 障害が起きてから復旧するまでの目標時間。RPO: どの時点までのデータを失ってよいかの目標",
+      "DR 戦略（コストが低い順）: バックアップ & リストア → パイロットライト → ウォームスタンバイ → マルチサイト（アクティブ / アクティブ）",
+    ],
+    related: ["aurora", "s3"],
+  },
+];
