@@ -40,6 +40,8 @@ window.AWS_STUDY.exams.saa.glossary = [
       "起動タイプ: EC2（自分でホストを管理）/ Fargate（サーバーレス）",
       "Kubernetes を使いたい場合は Amazon EKS",
       "「サーバー管理の手間を減らしてコンテナを動かしたい」→ Fargate",
+      "タスクロール: コンテナ（タスク）ごとに IAM 権限を与える。タスク実行ロール: イメージの取得やログの出力など、ECS 自体が使う権限",
+      "中断されてもよい処理 → Fargate Spot で大きくコストを下げられる",
     ],
     related: ["lambda"],
   },
@@ -339,6 +341,7 @@ window.AWS_STUDY.exams.saa.glossary = [
     points: [
       "EC2 のメモリ使用率やディスク使用率は標準では取得できない。CloudWatch エージェントの導入が必要",
       "アラームをきっかけに Auto Scaling・SNS 通知・EC2 の自動復旧などを実行できる",
+      "EC2 の復旧アクション（StatusCheckFailed_System）: インスタンス ID・IP アドレスを保ったまま、別のハードウェアに移す",
     ],
     related: ["cloudtrail", "sns"],
   },
@@ -354,7 +357,10 @@ window.AWS_STUDY.exams.saa.glossary = [
   {
     id: "config", term: "AWS Config", category: "管理・監視",
     summary: "AWS リソースの設定と変更履歴を記録し、ルールに準拠しているかを評価するサービス。",
-    points: ["例: 「暗号化されていない EBS ボリュームを検出したい」→ Config ルール（自動修復も可能）"],
+    points: [
+      "例: 「暗号化されていない EBS ボリュームを検出したい」→ Config ルール",
+      "準拠していないリソースは、Systems Manager Automation で自動修復できる",
+    ],
     related: ["cloudtrail"],
   },
   {
