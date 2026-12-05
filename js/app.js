@@ -192,7 +192,7 @@
         ${qs.length ? `<h2>関連する問題</h2><p>${qs.length} 問あります。 <button class="btn small" id="t-quiz">この用語の問題を解く</button></p>` : ""}
       </article>`;
     document.getElementById("t-quiz")?.addEventListener("click", () => {
-      startQuiz(exam, shuffle(qs), { mode: "term", label: `用語: ${t.term}`, feedback: true, shuffleChoices: true, timed: false });
+      startQuiz(exam, shuffle(qs), { mode: "term", label: `用語: ${t.term}`, feedback: true, timed: false });
     });
   }
 
@@ -228,11 +228,6 @@
           <label><input type="radio" name="feedback" value="0"> 本番モード: 最後にまとめて採点する（タイマー付き）</label>
         </fieldset>
 
-        <fieldset>
-          <legend>オプション</legend>
-          <label><input type="checkbox" name="shuffleChoices" checked> 選択肢の順番をシャッフルする</label>
-        </fieldset>
-
         <button class="btn primary" type="submit">開始する</button>
       </form>`;
 
@@ -256,7 +251,7 @@
       const picked = pool ? shuffle(pool).slice(0, count) : pickByWeight(exam, count);
       const feedback = f.get("feedback") === "1";
       startQuiz(exam, picked, {
-        mode, label, feedback, shuffleChoices: f.get("shuffleChoices") === "on", timed: !feedback,
+        mode, label, feedback, timed: !feedback,
       });
     });
   }
@@ -286,8 +281,9 @@
       examId: exam.id,
       ...opts,
       items: questions.map((q) => {
-        const order = q.choices.map((_, i) => i);
-        return { q, order: opts.shuffleChoices ? shuffle(order) : order, selected: [], submitted: false, flagged: false };
+        // 選択肢は常にシャッフルする（データ上の正解位置が A/B に偏っているため）
+        const order = shuffle(q.choices.map((_, i) => i));
+        return { q, order, selected: [], submitted: false, flagged: false };
       }),
       index: 0,
       startedAt: Date.now(),
