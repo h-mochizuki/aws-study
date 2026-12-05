@@ -525,7 +525,7 @@
 
         <h2>受験履歴</h2>
         <table class="table">
-          <thead><tr><th>日時</th><th>範囲</th><th>正答率</th><th>正解数</th><th>時間</th></tr></thead>
+          <thead><tr><th>日時</th><th>範囲</th><th>正答率</th><th>正解数</th><th>時間</th><th></th></tr></thead>
           <tbody>
             ${hist.map((h) => `<tr>
               <td>${new Date(h.date).toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" })}</td>
@@ -533,10 +533,21 @@
               <td class="${pct(h.correct, h.total) >= 72 ? "pass" : "fail"}">${pct(h.correct, h.total)}%</td>
               <td>${h.correct} / ${h.total}</td>
               <td>${fmtTime(h.durationSec)}</td>
+              <td><button class="btn danger small del-row" data-date="${esc(h.date)}" title="この結果を削除">削除</button></td>
             </tr>`).join("")}
           </tbody>
         </table>
         <button class="btn danger small" id="reset">記録をすべて削除する</button>`}`;
+
+    // 1 件ずつ削除する（記録日時を ID として使う）
+    app.querySelectorAll(".del-row").forEach((b) => b.addEventListener("click", () => {
+      const h = s.history.find((x) => x.date === b.dataset.date);
+      if (!h) return;
+      const when = new Date(h.date).toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" });
+      if (!confirm(`${when} の結果（${h.label}・${pct(h.correct, h.total)}%）を削除します。よろしいですか？`)) return;
+      store.update(exam.id, (e) => { e.history = e.history.filter((x) => x.date !== h.date); });
+      renderHistory(exam);
+    }));
 
     document.getElementById("reset")?.addEventListener("click", () => {
       if (!confirm("この試験の成績と復習リストをすべて削除します。よろしいですか？")) return;
