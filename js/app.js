@@ -163,7 +163,9 @@
       const q = glossaryState.q.trim().toLowerCase();
       const items = exam.glossary.filter((t) =>
         (!glossaryState.cat || t.category === glossaryState.cat) &&
-        (!q || [t.term, t.summary, ...t.points].join(" ").toLowerCase().includes(q)));
+        (!q || [t.term, t.summary, ...t.points].join(" ").toLowerCase().includes(q)))
+        // カテゴリごとにまとめて表示する（同じカテゴリ内はデータの並び順）
+        .map((t, i) => ({ t, i })).sort((a, b) => cats.indexOf(a.t.category) - cats.indexOf(b.t.category) || a.i - b.i).map((x) => x.t);
       document.getElementById("g-count").textContent = `${items.length} 件`;
       document.getElementById("g-list").innerHTML = items.map((t) => `
         <a class="term-item" href="#/${exam.id}/glossary/${t.id}">
