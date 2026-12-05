@@ -219,7 +219,7 @@
 
         <fieldset>
           <legend>問題数（最大）</legend>
-          <select name="count">${counts.map((n) => `<option value="${n}" ${n === Math.min(20, total) ? "selected" : ""}>${n === total ? `全問（${n} 問）` : `${n} 問`}</option>`).join("")}</select>
+          <select name="count">${counts.map((n) => `<option value="${n}" ${n === Math.min(20, total) ? "selected" : ""}>${n === total ? `全問（${n} 問）` : n === exam.questionsCount ? `${n} 問（本番と同じ）` : `${n} 問`}</option>`).join("")}</select>
         </fieldset>
 
         <fieldset>
@@ -249,14 +249,35 @@
         pool = exam.questions.filter((q) => wrongIds.includes(q.id));
         label = "間違えた問題の復習";
       } else {
-        pool = exam.questions;
+        pool = null; // 全分野は配点の割合で選ぶ（下の pickByWeight）
         label = "全分野";
       }
+      const count = Number(f.get("count"));
+      const picked = pool ? shuffle(pool).slice(0, count) : pickByWeight(exam, count);
       const feedback = f.get("feedback") === "1";
-      startQuiz(exam, shuffle(pool).slice(0, Number(f.get("count"))), {
+      startQuiz(exam, picked, {
         mode, label, feedback, shuffleChoices: f.get("shuffleChoices") === "on", timed: !feedback,
       });
     });
+  }
+
+  // 本番の配点（例: 30/26/24/20%）の割合で、分野ごとの出題数を決めて選ぶ
+  function pickByWeight(exam, count) {
+    const byDomain = Object.fromEntries(exam.domains.map((d) => [d.id, shuffle(exam.questions.filter((q) => q.domain === d.id))]));
+    // 最大剰余方式で、合計がちょうど count になるように配分する
+    const quotas = exam.domains.map((d) => {
+      const exact = (count * d.weight) / 100;
+      return { id: d.id, n: Math.min(Math.floor(exact), byDomain[d.id].length), rest: exact % 1 };
+    });
+    let remain = count - quotas.reduce((s, x) => s + x.n, 0);
+    for (const x of [...quotas].sort((a, b) => b.rest - a.rest)) {
+      if (remain <= 0) break;
+      if (x.n < byDomain[x.id].length) { x.n++; remain--; }
+    }
+    const picked = quotas.flatMap((x) => byDomain[x.id].splice(0, x.n));
+    // 問題数が足りない分野があれば、残りの問題で埋める
+    if (picked.length < count) picked.push(...shuffle(Object.values(byDomain).flat()).slice(0, count - picked.length));
+    return shuffle(picked);
   }
 
   function startQuiz(exam, questions, opts) {

@@ -29,6 +29,7 @@ window.AWS_STUDY.exams.saa.glossary = [
       "最大実行時間は 15 分。これより長い処理は ECS/Fargate や Step Functions を検討する",
       "S3・SQS・DynamoDB Streams・EventBridge などのイベントをきっかけに起動できる",
       "VPC 内のリソースにアクセスする場合は VPC に接続する設定が必要",
+      "コールドスタートを避けたい → プロビジョニングされた同時実行",
     ],
     related: ["api-gateway", "step-functions", "sqs"],
   },
@@ -58,6 +59,7 @@ window.AWS_STUDY.exams.saa.glossary = [
       "ライフサイクルルールで、古くなったオブジェクトを安いクラスへ移したり削除したりできる",
       "バージョニング・オブジェクトロック（WORM）・クロスリージョンレプリケーション（CRR）",
       "静的 Web サイトのホスティングが可能。CloudFront と組み合わせるのが定番",
+      "遠い地域からのアップロードを速くする → S3 Transfer Acceleration と マルチパートアップロード",
     ],
     related: ["s3-storage-class", "cloudfront", "kms"],
   },
@@ -462,5 +464,27 @@ window.AWS_STUDY.exams.saa.glossary = [
       "DR 戦略（コストが低い順）: バックアップ & リストア → パイロットライト → ウォームスタンバイ → マルチサイト（アクティブ / アクティブ）",
     ],
     related: ["aurora", "s3"],
+  },
+  {
+    id: "ssm", term: "AWS Systems Manager", category: "管理・監視",
+    summary: "EC2 やオンプレミスのサーバーをまとめて運用・管理するためのツール群。",
+    points: [
+      "Session Manager: 受信ポートを開けず、踏み台サーバーも使わずに EC2 へ接続できる。操作のログも残せる",
+      "Patch Manager: OS のパッチ適用を自動化する / Run Command: 複数のインスタンスで一斉にコマンドを実行する",
+      "Parameter Store: 設定値や機密情報を保存する（自動ローテーションが必要なら Secrets Manager）",
+    ],
+    related: ["ec2", "secrets-manager", "iam"],
+  },
+  {
+    id: "cost-tools", term: "コスト管理ツール（Cost Explorer / Budgets / Compute Optimizer）", category: "コスト管理",
+    summary: "AWS の利用料金を見える化し、予算を管理し、最適化するためのツール群。",
+    points: [
+      "Cost Explorer: 料金の分析と可視化、将来の料金の予測",
+      "AWS Budgets: 予算を設定し、実際の料金や予測される料金がしきい値を超えたら通知する",
+      "コスト配分タグ: タグごと（部署やプロジェクトごと）に料金を集計する",
+      "Compute Optimizer: 使用状況をもとに、EC2 などの適切なサイズを推奨する（ライトサイジング）",
+      "Trusted Advisor: コスト・セキュリティ・性能などのベストプラクティスに沿っているかを確認する",
+    ],
+    related: ["savings-plans", "organizations"],
   },
 ];
