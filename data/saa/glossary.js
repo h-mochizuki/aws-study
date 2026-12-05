@@ -493,4 +493,90 @@ window.AWS_STUDY.exams.saa.glossary = [
     ],
     related: ["savings-plans", "organizations"],
   },
+
+  // ===== 追加分 =====
+  {
+    id: "eks", term: "Amazon EKS", category: "コンピューティング",
+    summary: "Kubernetes のコントロールプレーン（クラスターを管理する部分）を AWS が管理してくれるサービス。",
+    points: [
+      "「既存の Kubernetes のマニフェストやツールをそのまま使いたい」→ EKS。AWS 独自の仕組みでよければ ECS",
+      "ワーカーノードは、マネージドノードグループ（EC2）か Fargate で動かせる",
+    ],
+    related: ["ecs-fargate"],
+  },
+  {
+    id: "aws-batch", term: "AWS Batch", category: "コンピューティング",
+    summary: "大量のバッチジョブを、ジョブキューで管理しながら、必要なコンピューティングリソースを自動で用意して実行するサービス。",
+    points: [
+      "ジョブの依存関係・優先度・再試行を管理できる。EC2（スポットも可）や Fargate で実行する",
+      "15 分を超える処理や、大量の並列処理 → Lambda ではなく Batch を検討する",
+    ],
+    related: ["ec2", "lambda"],
+  },
+  {
+    id: "documentdb", term: "Amazon DocumentDB", category: "データベース",
+    summary: "MongoDB と互換性のある、マネージドのドキュメントデータベース。",
+    points: ["「MongoDB をマネージドに移行したい。コードの変更は最小限にしたい」→ DocumentDB"],
+    related: ["dynamodb"],
+  },
+  {
+    id: "neptune", term: "Amazon Neptune", category: "データベース",
+    summary: "マネージドのグラフデータベース。データどうしの関係（つながり）をたどるクエリが得意。",
+    points: [
+      "用途: SNS の友達関係、レコメンド、不正検知、ナレッジグラフ",
+      "クエリ言語: Gremlin / openCypher / SPARQL",
+    ],
+    related: ["dynamodb"],
+  },
+  {
+    id: "iam-identity-center", term: "AWS IAM Identity Center", category: "セキュリティ",
+    summary: "複数の AWS アカウントや業務アプリへのシングルサインオン（SSO）を、まとめて管理するサービス（旧称: AWS SSO）。",
+    points: [
+      "Active Directory や外部の ID プロバイダー（Okta、Microsoft Entra ID など）と連携できる",
+      "権限セットで、アカウントごとに与える権限を管理する。社員向けの AWS へのアクセスは、IAM ユーザーではなくこちらが推奨されている",
+    ],
+    related: ["iam", "organizations", "control-tower"],
+  },
+  {
+    id: "control-tower", term: "AWS Control Tower", category: "セキュリティ",
+    summary: "ベストプラクティスに沿った複数アカウント環境（ランディングゾーン）を自動で作り、管理するサービス。",
+    points: [
+      "コントロール（ガードレール）: 予防的（SCP などで禁止する）/ 検出的（Config で検出する）/ 事前対応（CloudFormation フックでデプロイ前に確認する）",
+      "Account Factory で、ルールに沿った新しいアカウントを作れる",
+    ],
+    related: ["organizations", "iam-identity-center", "config"],
+  },
+  {
+    id: "acm", term: "AWS Certificate Manager（ACM）", category: "セキュリティ",
+    summary: "SSL/TLS 証明書を発行・管理するサービス。パブリック証明書は無料で、自動で更新される。",
+    points: [
+      "ALB・CloudFront・API Gateway などに設定して、HTTPS を使えるようにする",
+      "CloudFront で使う証明書は、バージニア北部リージョン（us-east-1）で発行・インポートする必要がある",
+    ],
+    related: ["cloudfront", "elb"],
+  },
+  {
+    id: "transfer-family", term: "AWS Transfer Family", category: "移行・転送",
+    summary: "SFTP / FTPS / FTP / AS2 でのファイル転送を、S3 や EFS に直接つなげるマネージドサービス。",
+    points: ["「取引先が SFTP でファイルを送ってくる。サーバーは管理したくない。保存先は S3」→ Transfer Family"],
+    related: ["s3", "efs"],
+  },
+  {
+    id: "opensearch", term: "Amazon OpenSearch Service", category: "分析",
+    summary: "OpenSearch（Elasticsearch から派生したもの）をマネージドで提供するサービス。全文検索やログ分析に使う。",
+    points: [
+      "OpenSearch Dashboards でデータを可視化できる",
+      "Data Firehose や CloudWatch Logs のサブスクリプションから、データをほぼリアルタイムに取り込める",
+    ],
+    related: ["kinesis", "cloudwatch"],
+  },
+  {
+    id: "quicksight", term: "Amazon QuickSight", category: "分析",
+    summary: "サーバーレスの BI（ビジネスインテリジェンス）サービス。データを集計・可視化するダッシュボードを作れる。",
+    points: [
+      "Athena・Redshift・RDS・S3 などをデータソースにできる",
+      "閲覧者にはセッション単位の課金も選べるので、たまにしか見ない大勢の利用者にも安く提供できる",
+    ],
+    related: ["athena", "redshift"],
+  },
 ];
