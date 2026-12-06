@@ -783,4 +783,103 @@ window.AWS_STUDY.exams.saa.glossary = [
     ],
     related: ["ai-services", "s3"],
   },
+
+  // ===== 追加分（4） =====
+  {
+    id: "s3-event-notifications", term: "S3 イベント通知", category: "ストレージ",
+    summary: "S3 でオブジェクトの作成や削除などが起きたときに、ほかのサービスへ通知して処理を始める仕組み。",
+    points: [
+      "通知先: Lambda / SQS / SNS / EventBridge",
+      "「画像がアップロードされたら、サムネイルを自動で作りたい」→ S3 イベント通知で Lambda を起動する",
+      "EventBridge に送ると、細かいフィルタリングや、複数のターゲットへの配信ができる",
+    ],
+    related: ["s3", "lambda", "sqs", "eventbridge"],
+  },
+  {
+    id: "s3-presigned-url", term: "S3 署名付き URL", category: "ストレージ",
+    summary: "非公開の S3 オブジェクトに、期限付きでアクセス（ダウンロード・アップロード）させるための URL。",
+    points: [
+      "URL を作った人（IAM ユーザーやロール）の権限で、有効期限が切れるまでアクセスできる",
+      "バケットを公開せずに、特定のユーザーにだけファイルを渡せる",
+      "CloudFront 経由で配信する場合は、CloudFront の署名付き URL / 署名付き Cookie を使う",
+    ],
+    related: ["s3", "cloudfront", "iam"],
+  },
+  {
+    id: "dlm", term: "EBS スナップショットの管理（Data Lifecycle Manager / アーカイブ）", category: "ストレージ",
+    summary: "EBS スナップショットの作成・保持・削除を自動化し、長期保存するスナップショットを安く保管する仕組み。",
+    points: [
+      "Data Lifecycle Manager: タグをもとに、スナップショットや AMI の作成と削除を自動化する",
+      "スナップショットアーカイブ: めったに使わないスナップショットを最大 75% 安く保管できる（最低 90 日間の保管、復元に 24〜72 時間）",
+      "複数のサービスのバックアップをまとめて管理するなら AWS Backup",
+    ],
+    related: ["ebs", "backup"],
+  },
+  {
+    id: "dx-gateway", term: "Direct Connect ゲートウェイ", category: "ネットワーク",
+    summary: "1 つの Direct Connect 接続から、複数のリージョンにある複数の VPC へ接続できるようにするリソース。",
+    points: [
+      "仮想プライベートゲートウェイ（VGW）や Transit Gateway と関連付けて使う",
+      "「Direct Connect を 1 本だけ引いて、東京と大阪の VPC の両方につなぎたい」→ Direct Connect ゲートウェイ",
+    ],
+    related: ["direct-connect", "transit-gateway"],
+  },
+  {
+    id: "vpn", term: "AWS Site-to-Site VPN / Client VPN", category: "ネットワーク",
+    summary: "インターネットを通して、オンプレミスや社員の端末と AWS を暗号化された通信でつなぐサービス。",
+    points: [
+      "Site-to-Site VPN: 拠点（オンプレミス）と VPC を IPsec でつなぐ。数分〜数時間で使い始められる。1 つの接続にトンネルが 2 本ある",
+      "1 本のトンネルの帯域では足りない場合 → Transit Gateway の ECMP で複数のトンネルを束ねる",
+      "Client VPN: 社員の PC などから、VPC 内のリソースに安全に接続する",
+    ],
+    related: ["direct-connect", "transit-gateway", "vpc"],
+  },
+  {
+    id: "route53-resolver", term: "Route 53 Resolver（インバウンド / アウトバウンドエンドポイント）", category: "ネットワーク",
+    summary: "VPC とオンプレミスの間で DNS の名前解決をお互いにできるようにする仕組み。",
+    points: [
+      "インバウンドエンドポイント: オンプレミスから、VPC 内の名前（プライベートホストゾーンなど）を解決する",
+      "アウトバウンドエンドポイントと転送ルール: VPC から、オンプレミスの DNS サーバーにある名前を解決する",
+      "転送ルールは RAM でほかのアカウントと共有できる",
+    ],
+    related: ["route53", "direct-connect", "ram"],
+  },
+  {
+    id: "iam-policy-types", term: "IAM ポリシーの種類とアクセス許可の境界", category: "セキュリティ",
+    summary: "IAM では複数の種類のポリシーを組み合わせて、最終的に許可されるかどうかが決まる。",
+    points: [
+      "アイデンティティベースのポリシー（ユーザー・ロールに付ける）/ リソースベースのポリシー（S3 のバケットポリシーなど）",
+      "アクセス許可の境界（Permissions Boundary）: ユーザーやロールが持てる権限の上限を決める。開発者にロールの作成を任せつつ、強い権限を与えさせないために使う",
+      "SCP（組織単位の上限）・アクセス許可の境界・セッションポリシーは、権限を与えるのではなく上限を決めるもの",
+    ],
+    related: ["iam", "organizations"],
+  },
+  {
+    id: "inspector", term: "Amazon Inspector", category: "セキュリティ",
+    summary: "EC2・ECR のコンテナイメージ・Lambda 関数のソフトウェアの脆弱性や、意図せずネットワークに公開されている状態を、自動で継続的にスキャンするサービス。",
+    points: [
+      "新しい脆弱性（CVE）が公開されたり、ソフトウェアが更新されたりすると、自動でスキャンし直す",
+      "検出結果は Security Hub や EventBridge に送れる",
+    ],
+    related: ["guardduty", "ecr", "security-hub"],
+  },
+  {
+    id: "macie", term: "Amazon Macie", category: "セキュリティ",
+    summary: "機械学習とパターンマッチングを使い、S3 にある個人情報などの機密データを検出するサービス。",
+    points: [
+      "S3 バケットが公開されていないか、暗号化されているかなども評価する",
+      "検出結果は EventBridge に送れるので、SNS での通知や Lambda での自動対応につなげられる",
+    ],
+    related: ["s3", "guardduty", "eventbridge"],
+  },
+  {
+    id: "trusted-advisor", term: "AWS Trusted Advisor", category: "コスト管理",
+    summary: "AWS アカウントを自動でチェックし、ベストプラクティスに沿っていない点や改善できる点を教えてくれるサービス。",
+    points: [
+      "チェックする観点: コスト最適化 / セキュリティ / 耐障害性 / パフォーマンス / サービスクォータ / 運用上の優秀性",
+      "例: 使用率の低い EC2、使われていないロードバランサーや EBS、関連付けられていない Elastic IP、公開されている S3 バケット",
+      "すべてのチェックを使うには、ビジネスサポート以上のサポートプランが必要",
+    ],
+    related: ["cost-tools"],
+  },
 ];
