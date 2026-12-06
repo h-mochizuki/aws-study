@@ -579,4 +579,109 @@ window.AWS_STUDY.exams.saa.glossary = [
     ],
     related: ["athena", "redshift"],
   },
+
+  // ===== 追加分（2） =====
+  {
+    id: "instance-store", term: "インスタンスストア", category: "ストレージ",
+    summary: "EC2 のホストコンピューターに物理的に付いている、一時的なブロックストレージ。非常に高速だが、データは消える可能性がある。",
+    points: [
+      "インスタンスを停止・休止・終了すると、データは消える（再起動では残る）",
+      "用途: キャッシュ、バッファ、一時ファイルなど、消えても困らないデータ。残したいデータは EBS や S3 に保存する",
+    ],
+    related: ["ebs", "ec2"],
+  },
+  {
+    id: "hybrid-edge", term: "AWS Outposts / Local Zones / Wavelength", category: "コンピューティング",
+    summary: "AWS のインフラを、ユーザーやオンプレミスの近くに置くためのサービス群。",
+    points: [
+      "Outposts: AWS のハードウェアを自社のデータセンターに設置する。データをオンプレミスに置く必要がある場合や、オンプレミスのシステムと超低レイテンシーで通信したい場合に使う",
+      "Local Zones: 大都市の近くに AWS のリソースを置き、その地域のユーザーに 1 桁ミリ秒のレイテンシーで提供する",
+      "Wavelength: 通信事業者の 5G ネットワークの中に AWS のリソースを置く（モバイル向けの超低レイテンシー）",
+    ],
+    related: ["ec2"],
+  },
+  {
+    id: "network-firewall", term: "AWS Network Firewall", category: "ネットワーク",
+    summary: "VPC に配置する、マネージドのネットワークファイアウォール。通信の中身を検査するステートフルなルールや、侵入防止（IPS）を使える。",
+    points: [
+      "ドメイン名でのフィルタリング（例: 許可したドメインへの外向きの通信だけを通す）ができる",
+      "セキュリティグループやネットワーク ACL（IP アドレスとポートだけで判定）よりも、細かい検査ができる",
+    ],
+    related: ["vpc", "security-group", "firewall-manager"],
+  },
+  {
+    id: "ram", term: "AWS Resource Access Manager（RAM）", category: "管理・監視",
+    summary: "AWS のリソースを、ほかのアカウントや組織内のアカウントと共有するサービス。",
+    points: [
+      "共有できるリソースの例: Transit Gateway、VPC のサブネット（VPC 共有）、Route 53 Resolver のルール",
+      "ネットワークを 1 つのアカウントにまとめて、ほかのアカウントに使わせる構成で使う",
+    ],
+    related: ["transit-gateway", "organizations", "vpc"],
+  },
+  {
+    id: "firewall-manager", term: "AWS Firewall Manager", category: "セキュリティ",
+    summary: "組織内の全アカウントに、WAF・Shield Advanced・セキュリティグループ・Network Firewall のルールをまとめて適用・管理するサービス。",
+    points: [
+      "AWS Organizations が前提。新しく作られたアカウントやリソースにも、ルールを自動で適用する",
+      "「全アカウントの ALB に、共通の WAF ルールを必ず適用したい」→ Firewall Manager",
+    ],
+    related: ["waf", "organizations", "network-firewall"],
+  },
+  {
+    id: "amazon-mq", term: "Amazon MQ", category: "アプリケーション統合",
+    summary: "Apache ActiveMQ や RabbitMQ をマネージドで提供するメッセージブローカー。",
+    points: [
+      "JMS・AMQP・MQTT・STOMP などの標準プロトコルを使っている既存のアプリを、コードを書き換えずに移行したい場合に使う",
+      "新しく作るアプリなら、SQS や SNS のほうがスケーラブルで簡単",
+      "アクティブ / スタンバイの構成で、複数の AZ にまたがって冗長化できる",
+    ],
+    related: ["sqs", "sns"],
+  },
+  {
+    id: "appsync", term: "AWS AppSync", category: "アプリケーション統合",
+    summary: "マネージドの GraphQL API サービス。サブスクリプションで、データの更新をリアルタイムにクライアントへ届けられる。",
+    points: [
+      "DynamoDB・Lambda・RDS・HTTP など、複数のデータソースを 1 つの API にまとめられる",
+      "「チャットやライブ更新のように、リアルタイムに更新される画面を作りたい」→ AppSync",
+    ],
+    related: ["api-gateway", "dynamodb", "lambda"],
+  },
+  {
+    id: "lake-formation", term: "AWS Lake Formation", category: "分析",
+    summary: "S3 上のデータレイクを作り、アクセス権限を一元的に管理するサービス。",
+    points: [
+      "テーブル単位だけでなく、列・行・セル単位で細かくアクセス権限を設定できる",
+      "Glue データカタログと連携し、Athena・Redshift Spectrum・EMR などからのアクセスにも同じ権限が適用される",
+    ],
+    related: ["glue", "athena", "s3"],
+  },
+  {
+    id: "emr", term: "Amazon EMR", category: "分析",
+    summary: "Apache Spark や Hadoop などのビッグデータ処理を、マネージドなクラスターで実行するサービス。",
+    points: [
+      "ノードの種類: プライマリノード / コアノード（HDFS にデータを保存する）/ タスクノード（計算だけを行う）",
+      "タスクノードにスポットインスタンスを使うと、データを失わずにコストを下げられる",
+      "サーバーを管理したくない場合は EMR Serverless もある",
+    ],
+    related: ["glue", "s3", "ec2"],
+  },
+  {
+    id: "drs", term: "AWS Elastic Disaster Recovery（DRS）", category: "移行・転送",
+    summary: "オンプレミスやほかのクラウドのサーバーを、ブロック単位で継続的に AWS へレプリケーションし、災害時にすばやく復旧させるサービス。",
+    points: [
+      "普段は低コストのステージング領域にデータを複製しておき、障害時にだけ本番用のサーバーを起動する",
+      "RPO は秒単位、RTO は分単位を目指せる。復旧後に元の環境へ戻すフェイルバックにも対応",
+    ],
+    related: ["backup"],
+  },
+  {
+    id: "ai-services", term: "AI / ML サービス（Rekognition / Textract / Comprehend など）", category: "機械学習",
+    summary: "機械学習の専門知識がなくても、API を呼び出すだけで使える学習済みの AI サービス群。",
+    points: [
+      "Rekognition: 画像や動画の分析（顔、物体、不適切なコンテンツの検出） / Textract: 文書から文字・フォーム・表を抽出する",
+      "Comprehend: テキストの感情分析・エンティティ抽出 / Transcribe: 音声をテキストに変換 / Polly: テキストを音声に変換 / Translate: 翻訳",
+      "独自のモデルを作って学習させたい場合は Amazon SageMaker AI",
+    ],
+    related: ["lambda", "s3"],
+  },
 ];
