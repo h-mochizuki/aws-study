@@ -486,6 +486,7 @@ window.AWS_STUDY.exams.saa.glossary = [
     summary: "AWS の利用料金を見える化し、予算を管理し、最適化するためのツール群。",
     points: [
       "Cost Explorer: 料金の分析と可視化、将来の料金の予測",
+      "Cost Anomaly Detection: 機械学習で、いつもと違う料金の増え方を検出して通知する（予算額を決めなくてよい）",
       "AWS Budgets: 予算を設定し、実際の料金や予測される料金がしきい値を超えたら通知する",
       "コスト配分タグ: タグごと（部署やプロジェクトごと）に料金を集計する",
       "Compute Optimizer: 使用状況をもとに、EC2 などの適切なサイズを推奨する（ライトサイジング）",
@@ -683,5 +684,103 @@ window.AWS_STUDY.exams.saa.glossary = [
       "独自のモデルを作って学習させたい場合は Amazon SageMaker AI",
     ],
     related: ["lambda", "s3"],
+  },
+
+  // ===== 追加分（3） =====
+  {
+    id: "ami", term: "AMI（Amazon マシンイメージ）", category: "コンピューティング",
+    summary: "EC2 インスタンスを起動するためのテンプレート。OS・設定・アプリケーション・EBS スナップショットを含む。",
+    points: [
+      "AMI はリージョンごとのリソース。別のリージョンで使うには AMI をコピーする（DR でよく使う）",
+      "設定済みの AMI（ゴールデンイメージ）から起動すると、起動にかかる時間を短くできる。作成の自動化には EC2 Image Builder を使う",
+    ],
+    related: ["ec2", "ebs", "backup"],
+  },
+  {
+    id: "efa", term: "Elastic Fabric Adapter（EFA）", category: "コンピューティング",
+    summary: "HPC や機械学習の分散学習のために、インスタンスどうしを超低レイテンシーでつなぐネットワークインターフェイス。",
+    points: [
+      "MPI などで密に連携する HPC ワークロード → EFA とクラスタープレイスメントグループを組み合わせる",
+      "ENA（拡張ネットワーキング）は一般的な高速ネットワーク。EFA は OS を経由しない通信ができ、さらに低レイテンシー",
+    ],
+    related: ["ec2"],
+  },
+  {
+    id: "ecr", term: "Amazon ECR", category: "コンピューティング",
+    summary: "Docker / OCI コンテナイメージを保存・管理する、マネージドのコンテナレジストリ。",
+    points: [
+      "イメージスキャン: push したときに脆弱性をスキャンする（拡張スキャンでは Amazon Inspector を使う）",
+      "ライフサイクルポリシー: 古いイメージやタグのないイメージを自動で削除し、保存の料金を抑える",
+      "クロスリージョン / クロスアカウントのレプリケーションに対応",
+    ],
+    related: ["ecs-fargate", "eks"],
+  },
+  {
+    id: "keyspaces", term: "Amazon Keyspaces", category: "データベース",
+    summary: "Apache Cassandra と互換性のある、サーバーレスのデータベース。",
+    points: ["「Cassandra クラスターの運用をやめたい。CQL のコードはそのまま使いたい」→ Keyspaces"],
+    related: ["dynamodb"],
+  },
+  {
+    id: "memorydb", term: "Amazon MemoryDB", category: "データベース",
+    summary: "Valkey / Redis OSS と互換性のある、データを永続的に保存できるインメモリデータベース。",
+    points: [
+      "複数の AZ にまたがるトランザクションログでデータを保存するので、キャッシュではなくプライマリデータベースとして使える",
+      "ElastiCache: 主にキャッシュ用 / MemoryDB: 永続性が必要なプライマリデータベース用",
+    ],
+    related: ["elasticache"],
+  },
+  {
+    id: "vpc-flow-logs", term: "VPC フローログ", category: "ネットワーク",
+    summary: "VPC・サブネット・ENI を通る IP 通信の情報（送信元・送信先・ポート・許可されたか拒否されたか）を記録する機能。",
+    points: [
+      "保存先: CloudWatch Logs / S3 / Data Firehose",
+      "記録されるのは通信のメタデータで、パケットの中身は記録されない（中身が必要ならトラフィックミラーリング）",
+      "「通信がセキュリティグループや NACL で拒否されていないか調べたい」→ フローログ",
+    ],
+    related: ["vpc", "security-group", "cloudwatch"],
+  },
+  {
+    id: "elastic-ip", term: "Elastic IP アドレス", category: "ネットワーク",
+    summary: "AWS アカウントに確保しておける、固定のパブリック IPv4 アドレス。",
+    points: [
+      "障害時に、別のインスタンスへ付け替えられる",
+      "パブリック IPv4 アドレスは、使用中かどうかにかかわらず時間単位で料金がかかる",
+      "NLB や Global Accelerator を使えば、インスタンスに直接付けなくても固定 IP で公開できる",
+    ],
+    related: ["ec2", "elb", "global-accelerator"],
+  },
+  {
+    id: "edge-functions", term: "CloudFront Functions / Lambda@Edge", category: "ネットワーク",
+    summary: "CloudFront のエッジロケーションでコードを実行し、リクエストやレスポンスを加工する仕組み。",
+    points: [
+      "CloudFront Functions: 軽い処理（ヘッダーの書き換え、URL のリダイレクト、簡単なトークン検証）向け。サブミリ秒で、非常に安い。ビューワーリクエスト / レスポンスでのみ動く",
+      "Lambda@Edge: 重い処理や、外部へのネットワークアクセスが必要な処理向け。オリジンリクエスト / レスポンスでも動く",
+    ],
+    related: ["cloudfront", "lambda"],
+  },
+  {
+    id: "security-hub", term: "AWS Security Hub", category: "セキュリティ",
+    summary: "複数のアカウントのセキュリティの状態をまとめて確認し、ベストプラクティスに沿っているかをチェックするサービス。",
+    points: [
+      "GuardDuty・Inspector・Macie などの検出結果を 1 か所に集約する",
+      "AWS 基礎セキュリティのベストプラクティスや CIS ベンチマークに沿っているかを自動でチェックする（内部で AWS Config を使う）",
+    ],
+    related: ["guardduty", "config", "detective"],
+  },
+  {
+    id: "detective", term: "Amazon Detective", category: "セキュリティ",
+    summary: "CloudTrail・VPC フローログ・GuardDuty の検出結果などを自動で関連付け、セキュリティの問題の原因調査を助けるサービス。",
+    points: ["GuardDuty が「検出する」、Detective が「なぜ起きたのか、何が影響を受けたのかを調べる」"],
+    related: ["guardduty", "security-hub", "vpc-flow-logs"],
+  },
+  {
+    id: "sagemaker", term: "Amazon SageMaker AI", category: "機械学習",
+    summary: "機械学習のモデルを作り、学習させ、デプロイ（推論用のエンドポイントとして公開）するまでを一通り行えるマネージドサービス。",
+    points: [
+      "学習済みの AI サービス（Rekognition など）で足りない場合や、独自のデータで独自のモデルを作りたい場合に使う",
+      "学習処理にスポットインスタンスを使う「マネージドスポットトレーニング」で、コストを下げられる",
+    ],
+    related: ["ai-services", "s3"],
   },
 ];
