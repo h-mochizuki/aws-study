@@ -969,4 +969,105 @@ window.AWS_STUDY.exams.saa.glossary = [
     ],
     related: ["organizations", "cost-tools"],
   },
+  {
+    id: "directory-service", term: "AWS Directory Service", category: "セキュリティ",
+    summary: "AWS で Microsoft Active Directory（AD）を使えるようにするサービス。Windows ワークロードやオンプレミスの AD との連携で使う。",
+    points: [
+      "AWS Managed Microsoft AD: AWS 上に本物の AD を作る。オンプレミスの AD と信頼関係（Trust）を結べる",
+      "AD Connector: サインインなどの要求をオンプレミスの AD に転送するプロキシ。AWS 側にディレクトリのデータは置かない",
+      "「オンプレミスの AD のアカウントで、コンソールや WorkSpaces にサインインしたい」→ AD Connector や IAM Identity Center",
+    ],
+    related: ["iam-identity-center", "fsx", "vpn"],
+  },
+  {
+    id: "well-architected", term: "AWS Well-Architected フレームワーク", category: "管理・監視",
+    summary: "AWS 上で良い設計をするための考え方とベストプラクティスをまとめたもの。6 つの柱で整理されている。",
+    points: [
+      "6 つの柱: 運用上の優秀性 / セキュリティ / 信頼性 / パフォーマンス効率 / コスト最適化 / 持続可能性",
+      "AWS Well-Architected Tool: 自分のワークロードを質問に答えながらレビューし、改善点を見つける無料のサービス",
+      "SAA の 4 つの分野（セキュア / 弾力性 / 高性能 / コスト最適化）は、この柱の考え方に対応している",
+    ],
+    related: ["trusted-advisor", "cost-tools"],
+  },
+  {
+    id: "shared-responsibility", term: "責任共有モデル / AWS Artifact", category: "セキュリティ",
+    summary: "セキュリティの責任を AWS と利用者で分け合う考え方。AWS はクラウド「の」セキュリティ、利用者はクラウド「の中」のセキュリティを担当する。",
+    points: [
+      "AWS の責任: データセンターなどの物理設備、ハードウェア、ハイパーバイザー、マネージドサービスの基盤（RDS なら DB が動く OS のパッチ適用など）",
+      "利用者の責任: データの保護と暗号化、IAM によるアクセス制御、セキュリティグループの設定、EC2 の OS のパッチ適用など",
+      "AWS Artifact: SOC レポートや ISO 認証など、AWS の監査レポートやコンプライアンス関連の契約をダウンロードできるポータル",
+    ],
+    related: ["iam", "config", "inspector"],
+  },
+  {
+    id: "s3-object-lock", term: "S3 のデータ保護（バージョニング / MFA Delete / Object Lock）", category: "ストレージ",
+    summary: "S3 のオブジェクトを、誤った上書きや削除、不正な削除から守るための機能。",
+    points: [
+      "バージョニング: 上書きや削除をしても、以前のバージョンが残る。削除すると削除マーカーが付き、以前のバージョンは復元できる",
+      "MFA Delete: バージョンの完全な削除や、バージョニングの状態の変更に MFA を必須にする",
+      "Object Lock（WORM）: 保持期間中は削除・上書きを禁止する。ガバナンスモードは特別な権限があれば解除できる。コンプライアンスモードはルートユーザーでも解除できない",
+      "リーガルホールド: 期限を決めずに保持する。S3 Glacier のボールトロックは、ボールトのポリシーを固定して変更できなくする",
+    ],
+    related: ["s3", "s3-storage-class", "backup"],
+  },
+  {
+    id: "dynamodb-global-tables", term: "DynamoDB のグローバルテーブル / PITR / TTL", category: "データベース",
+    summary: "DynamoDB で複数リージョンへの展開、過去の状態への復元、期限切れデータの自動削除をするための機能。",
+    points: [
+      "グローバルテーブル: 複数のリージョンのテーブルを自動でレプリケーションし、どのリージョンでも読み書きできる（マルチアクティブ）。同じ項目が同時に更新されたときは、最後に書き込んだ方が優先される",
+      "ポイントインタイムリカバリ（PITR）: 過去 35 日間の任意の時点の状態を、新しいテーブルとして復元できる",
+      "TTL: 項目ごとに期限を決めておくと、期限切れの項目が自動で削除される。削除に書き込み容量は使わないので、セッション情報などの整理に向く",
+    ],
+    related: ["dynamodb", "backup", "route53"],
+  },
+  {
+    id: "xray", term: "AWS X-Ray", category: "管理・監視",
+    summary: "分散アプリケーションのリクエストを追跡（トレース）して、各サービスを通る流れや、遅延・エラーの原因を調べるサービス。",
+    points: [
+      "リクエストが API Gateway → Lambda → DynamoDB のように複数のサービスを通る様子を、サービスマップで見られる",
+      "どこで時間がかかっているか、どこでエラーが出ているかを、リクエスト単位で調べられる",
+      "使い分け: CloudWatch はメトリクスとログとアラーム / CloudTrail は API 呼び出しの記録 / X-Ray はリクエストのトレース",
+    ],
+    related: ["cloudwatch", "cloudtrail", "lambda"],
+  },
+  {
+    id: "gateway-load-balancer", term: "Gateway Load Balancer", category: "ネットワーク",
+    summary: "ファイアウォールや侵入検知などのサードパーティ製仮想アプライアンスを、透過的に展開して負荷分散・スケールするためのロードバランサー。",
+    points: [
+      "レイヤー 3（IP）で動き、GENEVE というプロトコル（ポート 6081）でトラフィックをアプライアンスに渡す",
+      "Gateway Load Balancer エンドポイント（PrivateLink ベース）を経由して、別の VPC のトラフィックも検査できる",
+      "「サードパーティのファイアウォールで全トラフィックを検査し、台数も増減したい」→ Gateway Load Balancer",
+    ],
+    related: ["elb", "vpc-endpoint", "network-firewall"],
+  },
+  {
+    id: "app-runner-lightsail", term: "AWS App Runner / Amazon Lightsail", category: "コンピューティング",
+    summary: "設定を少なくして手軽に使える、アプリケーション実行のサービス。App Runner はコンテナの Web アプリ向け、Lightsail は小規模な用途向け。",
+    points: [
+      "App Runner: コンテナイメージやソースコードを指定するだけで、ロードバランシング、TLS、オートスケールを含めて Web アプリや API を実行できる",
+      "Lightsail: 仮想サーバー、ストレージ、静的 IP、データベースなどをまとめて、固定の月額料金で提供する。個人のサイトや小規模なアプリ、開発環境向け",
+      "細かい制御が必要なら ECS / EKS / EC2、手軽さを優先するなら App Runner や Elastic Beanstalk",
+    ],
+    related: ["ecs-fargate", "elastic-beanstalk", "ec2"],
+  },
+  {
+    id: "cicd", term: "CI/CD サービス（CodePipeline / CodeBuild / CodeDeploy）", category: "管理・監視",
+    summary: "コードの変更から、ビルド、テスト、デプロイまでを自動化するサービス群。",
+    points: [
+      "CodePipeline: ソース・ビルド・テスト・デプロイの各段階をつないで、パイプラインとして自動化する",
+      "CodeBuild: サーバーの管理なしで、ビルドやテストを実行する。使った分だけの料金",
+      "CodeDeploy: EC2、オンプレミスのサーバー、Lambda、ECS へのデプロイを自動化する。インプレースやブルー/グリーンで展開できる",
+    ],
+    related: ["elastic-beanstalk", "cloudformation", "ecs-fargate"],
+  },
+  {
+    id: "ses", term: "Amazon SES", category: "アプリケーション統合",
+    summary: "メールの送信（と受信）をするためのサービス。サーバーを管理せずに、自社のドメインから大量のメールを送れる。",
+    points: [
+      "HTML メールにも対応し、確認メールや請求書、マーケティングのメールなどの送信に使う。送った分だけの料金",
+      "送信元のドメインやメールアドレスを検証する。SPF / DKIM の設定で、なりすましと思われにくくできる",
+      "SNS との違い: SNS の E メールは、購読者が確認した宛先に通知を送る仕組み。顧客向けの HTML メールの配信は SES",
+    ],
+    related: ["sns", "lambda", "s3"],
+  },
 ];
